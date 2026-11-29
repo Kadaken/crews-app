@@ -1,0 +1,25 @@
+WARNING: "Remove Crews AND all its data.cmd"
+
+The normal uninstaller (one folder up) removes the app, its
+background helper and its shortcuts but KEEPS your API keys,
+settings and conversations, so coming back later is one click.
+
+THE SCRIPT IN THIS FOLDER DELETES EVERYTHING CREWS EVER
+PUT ON THIS COMPUTER:
+
+  1. The app and its background helper
+                        (LocalAppData\crews)
+  2. Both shortcuts     (Desktop and Start Menu)
+  3. The sign-in task that kept the helper running
+  4. Your API keys, settings, sessions and every conversation
+                        (your user folder\.config\crews)
+  5. Its entry in Windows Settings > Apps
+
+After this, Crews has left no trace here. The agents
+themselves (Claude Code, Codex, Gemini CLI, Ollama) are separate
+programs you installed separately - they stay, along with their own
+sign-ins.
+
+THE ONE THING IT NEVER TOUCHES: your project files. The folders you
+worked on with the agents are yours, wherever they live, and no
+uninstaller should ever delete your work.

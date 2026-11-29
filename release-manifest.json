@@ -1,0 +1,28 @@
+{
+  "version": "4.20.0",
+  "download_url": "https://kadaken.com/",
+  "notes": "Updates are signed. Crews checks a Kadaken signature on the update file before it reads it, so a takeover of the web host cannot push an update.",
+  "published_at": "2026-11-27",
+  "assets": {
+    "appimage": {
+      "url": "https://kadaken.com/download/Crews-x86_64.AppImage",
+      "sha256": "41290e1010192b2fd90b460a575bf114c1288e5ae92a784845a3cdfda04a373a",
+      "size": 19281088
+    },
+    "tarball": {
+      "url": "https://kadaken.com/download/crews-linux-x64.tar.gz",
+      "sha256": "04e446bd97abeaebdc8d6fca336152ce1127f80d36fcceaaba8da3b809d1bbdb",
+      "size": 19037062
+    },
+    "deb": {
+      "url": "https://kadaken.com/download/crews-amd64.deb",
+      "sha256": "eb41f4711a81e09507931560b49758e261c32f0fac78087d3e915173579ce9d4",
+      "size": 15312116
+    },
+    "checksums": {
+      "url": "https://kadaken.com/download/SHA256SUMS",
+      "sha256": "cf7c5542f6ed4ebde1d5bdcd13ebd13e3796e6e63912713b774b89818f85de8a",
+      "size": 259
+    }
+  }
+}

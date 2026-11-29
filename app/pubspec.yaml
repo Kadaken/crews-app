@@ -1,0 +1,185 @@
+name: crews_app
+description: "Native Flutter desktop shell for Crews."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 4.20.1+1
+
+environment:
+  sdk: ^3.12.2
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  # cupertino_icons removed 2026-07-30: zero references in any Dart file,
+  # and it shipped a 252K iOS icon font in every build.
+  flutter_svg: ^2.3.0
+  file_selector: ^1.1.0
+  desktop_drop: ^0.7.1
+  highlight: ^0.7.0
+  super_drag_and_drop: ^0.9.1
+  super_clipboard: ^0.9.1
+  # Pinned to exactly 2.4.8: independently checked as the newest release
+  # compatible with this repo's Flutter 3.44.4 / Dart 3.12.2 toolchain --
+  # the newer pdfrx line requires a newer Flutter SDK than this project
+  # uses (BUILD 43, TEST 7 step 6: project PDFs must open inline).
+  pdfrx: 2.4.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # BUILD 43 continuation: the offline Linux debug integration oracle for
+  # the embedded PDF viewer runs under integration_test, since a plain
+  # `flutter test` cannot complete a real pdfium native load on this
+  # toolchain (see app/integration_test/project_pdf_preview_linux_test.dart).
+  integration_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  assets:
+    - assets/app/crews-icon.png
+    - assets/agent-icons/claudecode-color.svg
+    - assets/agent-icons/codex-color.svg
+    - assets/agent-icons/gemini-color.svg
+    - assets/agent-icons/hermes.svg
+    - assets/agent-icons/ollama.svg
+    - assets/agent-icons/openai.svg
+    - assets/agent-icons/qwen-color.svg
+
+  shaders:
+    - shaders/fluid_burn.frag
+
+  fonts:
+    # JetBrains Mono (OFL) — the chat text font: a highly readable terminal/
+    # coding mono. Paired with phosphor green + glow it keeps the CRT feel while
+    # staying legible for long responses (VT323 was the authentic-but-chunky
+    # bitmap alternative, kept in fonts/ for reference).
+    - family: JetBrains Mono
+      fonts:
+        - asset: fonts/JetBrainsMono-Regular.ttf
+        - asset: fonts/JetBrainsMono-Bold.ttf
+          weight: 700
+    # Source Code Pro (OFL) — a clean bundled monospace so composer/mono text
+    # no longer falls back to whatever the OS happens to provide.
+    - family: Source Code Pro
+      fonts:
+        - asset: fonts/SourceCodePro-Regular.otf
+        - asset: fonts/SourceCodePro-Semibold.otf
+          weight: 600
+    # Easy-reading faces, all open licence and BUNDLED so they still work on a
+    # machine that has none of them installed.
+    # Lexend (OFL) — drawn specifically to reduce visual strain and raise
+    # reading speed. The one with actual reading research behind it.
+    - family: Lexend
+      fonts:
+        - asset: fonts/Lexend-Variable.ttf
+    # Atkinson Hyperlegible (OFL, Braille Institute) — letterforms pulled apart
+    # so they cannot be mistaken for each other. Best for "I misread that".
+    - family: Atkinson Hyperlegible
+      fonts:
+        - asset: fonts/AtkinsonHyperlegible-Regular.ttf
+        - asset: fonts/AtkinsonHyperlegible-Bold.ttf
+          weight: 700
+    # Comic Neue (OFL) — the open successor to Comic Sans. Comic Sans itself is
+    # Microsoft's and cannot ship inside an app; this is the same friendly,
+    # low-pressure shape without the licence problem.
+    - family: Comic Neue
+      fonts:
+        - asset: fonts/ComicNeue-Regular.ttf
+        - asset: fonts/ComicNeue-Bold.ttf
+          weight: 700
+    # VT323 (OFL) — the original DEC terminal face, chunky bitmap shapes. It has
+    # been sitting in fonts/ unused since the reskin; now it is selectable.
+    - family: VT323
+      fonts:
+        - asset: fonts/VT323-Regular.ttf
+    # Cascadia Mono (OFL, Microsoft) — the modern terminal face, drawn for the
+    # new Windows Terminal. Same job as VT323, forty years later.
+    - family: Cascadia Mono
+      fonts:
+        - asset: fonts/CascadiaMono-Regular.otf
+        - asset: fonts/CascadiaMono-Bold.otf
+          weight: 700
+    # The interface font, and the one used for paths, code and file listings.
+    #
+    # These used to be named but NOT shipped: the code asked for "DejaVu Sans",
+    # which is not installed on this machine either, so every system quietly
+    # substituted something of its own. Linux landed on Noto Sans and Windows on
+    # its default, which is why the same screen measured about 9% narrower there
+    # and every paragraph wrapped at different words. Shipping the file is what
+    # makes the two identical, rather than merely both wrong.
+    - family: Noto Sans
+      fonts:
+        - asset: fonts/NotoSans-Regular.ttf
+        - asset: fonts/NotoSans-Bold.ttf
+          weight: 700
+    - family: Noto Sans Mono
+      fonts:
+        - asset: fonts/NotoSansMono-Regular.ttf
+        - asset: fonts/NotoSansMono-Bold.ttf
+          weight: 700
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package

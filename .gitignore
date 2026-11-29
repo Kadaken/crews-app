@@ -1,0 +1,72 @@
+# Node
+node_modules/
+.pnpm-store/
+
+# Rust / Tauri build artifacts
+**/target/
+
+# SvelteKit generated output
+.svelte-kit/
+build/
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Secrets and environment
+secrets.json
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*~
+
+# Aider AI coding tool
+.aider*
+
+# macOS
+.DS_Store
+
+# KDE / Linux desktop
+.directory
+
+# Temporary dev documentation (not for public repo)
+HANDOFF-FOR-CODEX*.md
+BUILD-SPEC*.md
+tmp/
+
+# editor/agent stylesheet backups
+*.bak
+*.bak-*
+
+# Owner's private working notes — never in a public release
+AGENT_STATE.md
+PQPW-REDO.md
+Fable5UC-Crews.md
+CREWS_NATIVE_FULL_ASSESSMENT_AND_ACTION_PLAN.md
+CREWS_TERMINAL_REPLACEMENT_PLAN.md
+FINDINGS_OUTSIDE_SCOPE.md
+LOCAL-AGENT-SOURCE-OF-TRUTH.md
+CHANGELOG-full-private.md
+CLAUDE.md
+AGENTS.md
+fable-prep/
+.crews/
+crews-bridge.service
+
+# Anything that could carry a real conversation or personal data
+sessions/
+*.session.json
+manual-edit-backups/
+Crews-*.md
+
+# Cloudflare tool cache (holds the account email)
+.wrangler/

@@ -1,0 +1,60 @@
+CREWS NATIVE @CREWS_VERSION@ BETA: WINDOWS
+by Kadaken (kadaken.com)
+
+WHAT YOU NEED FIRST (one time)
+  1. Python 3 from python.org. During its setup, tick
+     "Add python.exe to PATH".
+     The "python" Windows ships with is only a Store shortcut; the
+     installer checks for the real one and says so if it is missing.
+  2. At least one agent to talk to:
+       Claude Code   npm install -g @anthropic-ai/claude-code
+       Codex CLI     npm install -g @openai/codex
+       Gemini CLI    npm install -g @google/gemini-cli
+       Ollama        ollama.com/download (needs no sign-in)
+     Sign in to Claude from Command Prompt, NOT PowerShell: PowerShell
+     blocks the script file npm installs, Command Prompt runs the .cmd
+     one and works.
+
+TO INSTALL (the normal way)
+  1. Right-click the downloaded zip and pick "Extract All".
+  2. Open the EXTRACTED folder.
+  3. Double-click "Install Crews.cmd".
+  4. It puts Crews in your Start Menu and on your Desktop,
+     and keeps its local helper running in the background for you.
+
+  After installing, Crews also shows up in Windows
+  Settings > Apps, and you can remove it from there like any other
+  program.
+
+WHY THERE IS A "HELPER"
+  The window you see talks to a small background program on this PC
+  that actually runs the agents. The installer starts it at sign-in
+  and restarts it if it stops. If the window ever opens empty and
+  white, the helper is not running - sign out and back in, or run
+  the installer again.
+
+TO REMOVE
+  Double-click "Uninstall Crews.cmd" (it is also in the
+  installed folder). It asks what to remove:
+    1 = just the app (your keys, settings and conversations stay)
+    2 = everything it ever put here, keys and conversations included
+  The "remove everything" folder explains option 2 in full.
+  Your project files are never touched - always.
+
+IF WINDOWS SHOWS A BLUE WARNING
+  That is Windows being cautious about new apps. Click "More info",
+  then "Run anyway".
+
+  If instead Windows says "Smart App Control blocked a file that may
+  be unsafe", marking the file as trusted will NOT help. Your only
+  options are to turn Smart App Control off in Windows Security
+  (App & browser control), which Windows will not let you undo
+  without resetting the PC, or to wait for a signed build.
+
+BETA NOTES
+  - The in-app terminal uses PowerShell with its line editor off;
+    that is deliberate, typing breaks with it on.
+  - Drag and drop into the window is untested on Windows in this
+    build. Attaching files through the picker works.
+
+Problems? support@kadaken.com

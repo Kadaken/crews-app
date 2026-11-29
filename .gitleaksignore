@@ -1,0 +1,7 @@
+# Invented test values, checked 29 Nov 2026. Not secrets.
+app/test/relay_queue_identity_controls_test.dart:generic-api-key:21
+app/test/relay_queue_identity_controls_test.dart:generic-api-key:173
+app/test/relay_queue_drain_production_test.dart:generic-api-key:1004
+app/test/relay_queue_drain_production_test.dart:generic-api-key:1152
+app/test/relay_queue_drain_production_test.dart:generic-api-key:1286
+tests/test_cache_stats.py:generic-api-key:18

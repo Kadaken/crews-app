@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Tell the workbench about work that outlives the turn that started it.
+
+A build on another machine, a long detached command, anything the agent kicks
+off and then stops watching. The turn ends, the chat says "Done", and the app
+had nothing at all on screen while the work carried on -- reported after a
+reply said "about 9 more minutes, then I publish" and the window showed
+nothing (2026-09-03).
+
+The bridge already had the endpoints and the Workers pane already drew the
+jobs; nothing told the agent they existed. This is that missing word.
+
+    crews-job start "beta+26 build" --note "about 9 minutes"   -> prints the id
+    crews-job done <id> [--note "published"]
+    crews-job failed <id> --note "compile error"
+    crews-job list
+
+Session and token come from the environment Crews launches the agent with, so
+there is nothing to configure and nothing to paste.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+BRIDGE = os.environ.get("CREWS_BRIDGE_URL") or "http://127.0.0.1:8765"
+SESSION = os.environ.get("CREWS_SESSION_ID") or ""
+TOKEN = os.environ.get("CREWS_BRIDGE_TOKEN") or ""
+
+
+def post(path, payload):
+    body = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(
+        f"{BRIDGE}{path}",
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "X-Crews-Token": TOKEN,
+        },
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    return 1
+
+
+def newest_running_job_id():
+    """The most recent still-running background job in this chat."""
+    jobs = post(
+        "/worker/list", {"source_id": SESSION, "include_history": False}
+    ).get("jobs") or []
+    running = [job for job in jobs if job.get("kind") == "background"]
+    return clean(running[0].get("id")) if running else ""
+
+
+def do_wait(args):
+    """Hold until a condition is true, and show the wait while it happens.
+
+    Built after three Windows builds died the same way: each one started while
+    the build VM was still shutting down from the last, connected to a machine
+    on its way out, and froze. The condition was checkable the whole time --
+    `virsh domstate win11-build` says `shut off` -- and nothing checked it.
+
+    This costs no tokens. The model is not asked anything; a shell command is
+    run every few seconds until it succeeds. Exit 0 means go, exit 1 means the
+    condition never came true and the work should NOT start.
+    """
+    why = args.why or args.test
+    job_id = ""
+    try:
+        job = post(
+            "/worker/background/create",
+            {
+                "source_id": SESSION,
+                "title": f"waiting: {why}",
+                "note": "checking, nothing started yet",
+                "command": args.test,
+            },
+        ).get("job") or {}
+        job_id = clean(job.get("id"))
+    except OSError:
+        pass  # The wait still works without a row to show it on.
+
+    deadline = time.monotonic() + max(1, args.timeout)
+    waited = 0
+    while True:
+        done = subprocess.run(["bash", "-lc", args.test], capture_output=True)
+        if done.returncode == 0:
+            finish_wait(job_id, f"clear after {waited}s - {why}")
+            print(f"ok after {waited}s")
+            return 0
+        if time.monotonic() >= deadline:
+            finish_wait(
+                job_id,
+                f"gave up after {waited}s - still not true: {why}",
+                status="error",
+            )
+            print(
+                f"crews-job: gave up after {waited}s; the condition never came "
+                f"true, so nothing was started: {why}",
+                file=sys.stderr,
+            )
+            return 1
+        time.sleep(max(1, args.every))
+        waited += max(1, args.every)
+
+
+def finish_wait(job_id, note, status="completed"):
+    if not job_id:
+        return
+    try:
+        post(
+            "/worker/background/update",
+            {
+                "source_id": SESSION,
+                "job_id": job_id,
+                "status": status,
+                "note": note,
+            },
+        )
+    except OSError:
+        pass
+
+
+def clean(value):
+    return str(value or "").strip()
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(prog="crews-job", description=__doc__)
+    sub = parser.add_subparsers(dest="action", required=True)
+
+    start = sub.add_parser("start", help="declare work that will outlive this turn")
+    start.add_argument("title")
+    start.add_argument("--note", default="", help="what you expect, in your own words")
+    start.add_argument("--command", default="", help="the command, when there is one")
+    start.add_argument(
+        "--produces",
+        default="",
+        help="the file this work must leave behind; checked when it ends",
+    )
+
+    for name in ("done", "failed", "cancelled"):
+        end = sub.add_parser(name, help=f"mark a job {name}")
+        # "latest" closes the newest still-running job in this chat -- which is
+        # usually the row Crews opened by itself when you detached a command,
+        # and whose id you were never told.
+        end.add_argument("job_id", nargs="?", default="latest")
+        end.add_argument("--note", default="")
+
+    sub.add_parser("list", help="jobs still running for this chat")
+
+    wait = sub.add_parser(
+        "wait",
+        help="hold until a condition is true, before starting work that needs it",
+    )
+    wait.add_argument("test", help="shell command; success means the condition holds")
+    wait.add_argument("--why", default="", help="what you are waiting for, in words")
+    wait.add_argument("--timeout", type=int, default=180, help="seconds (default 180)")
+    wait.add_argument("--every", type=int, default=3, help="seconds between checks")
+
+    args = parser.parse_args(argv)
+    if not SESSION:
+        return fail(
+            "crews-job: no CREWS_SESSION_ID in the environment — this only runs "
+            "inside an Crews chat."
+        )
+    try:
+        if args.action == "start":
+            job = post(
+                "/worker/background/create",
+                {
+                    "source_id": SESSION,
+                    "title": args.title,
+                    "note": args.note,
+                    "command": args.command,
+                    "produces": args.produces,
+                },
+            ).get("job") or {}
+            job_id = job.get("id") or ""
+            if not job_id:
+                return fail("crews-job: the bridge did not return a job id")
+            # The id on its own line, so the agent can capture it.
+            print(job_id)
+            return 0
+        if args.action == "list":
+            jobs = post(
+                "/worker/list", {"source_id": SESSION, "include_history": False}
+            ).get("jobs") or []
+            running = [job for job in jobs if job.get("kind") == "background"]
+            if not running:
+                print("nothing running")
+                return 0
+            for job in running:
+                print(f"{job.get('id')}  {job.get('title')}  {job.get('status')}")
+            return 0
+        if args.action == "wait":
+            return do_wait(args)
+        status = {"done": "completed", "failed": "error", "cancelled": "cancelled"}[
+            args.action
+        ]
+        job_id = args.job_id
+        if job_id == "latest":
+            job_id = newest_running_job_id()
+            if not job_id:
+                return fail("crews-job: nothing is running in this chat")
+        post(
+            "/worker/background/update",
+            {
+                "source_id": SESSION,
+                "job_id": job_id,
+                "status": status,
+                "note": args.note,
+            },
+        )
+        print(status)
+        return 0
+    except urllib.error.HTTPError as error:
+        return fail(f"crews-job: bridge refused it ({error.code}): {error.read()[:200]}")
+    except OSError as error:
+        return fail(f"crews-job: cannot reach the workbench at {BRIDGE}: {error}")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
